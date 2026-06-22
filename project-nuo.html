@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="canvas:aspect-ratio" content="16:9">
+  <title>傩起灾灭 — 李奕贤作品集</title>
+  <meta name="description" content="傩起灾灭：基于非物质文化遗产的交互装置项目，将传统傩面具文化与数字艺术融合。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,300;1,8..60,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Warm cream tokens (matching reference website) */
+      --seed-bg: #fafaf8;
+      --seed-fg: #1a1a1a;
+      --seed-primary: #c44b2b;
+      --seed-accent: #c44b2b;
+      --seed-surface: #ffffff;
+      --seed-radius: 12px;
+
+      /* Derived colors */
+      --color-bg: #fafaf8;
+      --color-bg-muted: #f5f3ef;
+      --color-surface: #ffffff;
+      --color-surface-elevated: #ffffff;
+      --color-text: #1a1a1a;
+      --color-text-secondary: #5a5851;
+      --color-text-tertiary: #9a978f;
+      --color-text-quaternary: #c8c5bc;
+      --color-primary: #c44b2b;
+      --color-accent: #c44b2b;
+      --color-hover: #a33d22;
+      --color-border: #e5e2db;
+      --color-border-subtle: #e5e2db;
+
+      /* Light surfaces */
+      --glass-light: rgba(255, 255, 255, 0.8);
+      --glass-medium: rgba(255, 255, 255, 0.9);
+      --glass-heavy: #ffffff;
+      --glass-border: #e5e2db;
+
+      /* Gradients */
+      --gradient-twilight: linear-gradient(135deg, #c44b2b 0%, #d4a853 100%);
+      --gradient-bg: #fafaf8;
+
+      /* Gold accent */
+      --gold: #d4a853;
+
+      /* Typography */
+      --font-body: 'Source Serif 4', Georgia, serif;
+      --font-heading: 'Instrument Serif', serif;
+      --font-mono: 'Space Mono', monospace;
+
+      /* Spacing */
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 40px;
+      --space-2xl: 64px;
+      --space-3xl: 96px;
+
+      /* Radius */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+
+      /* Transitions */
+      --transition-fast: 200ms cubic-bezier(0.32, 0.72, 0, 1);
+      --transition-base: 320ms cubic-bezier(0.32, 0.72, 0, 1);
+      --transition-slow: 480ms cubic-bezier(0.32, 0.72, 0, 1);
+
+      /* Shadows */
+      --shadow-sm: 0 1px 3px rgba(26, 26, 26, 0.04);
+      --shadow-md: 0 8px 30px rgba(26, 26, 26, 0.06);
+      --shadow-lg: 0 20px 60px rgba(26, 26, 26, 0.08);
+      --shadow-glow: 0 8px 30px rgba(196, 75, 43, 0.1);
+
+      /* Hero gradient tokens */
+      --hero-deep-blue: #fafaf8;
+      --hero-deep-warm: #f5f3ef;
+      --hero-mid-blue: #e5e2db;
+      --hero-accent-warm: #d4a853;
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--color-text);
+      background: var(--color-bg);
+      overflow-x: hidden;
+      cursor: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: .02;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* =========================================================
+       CUSTOM CURSOR
+       ========================================================= */
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      background-color: var(--color-accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: width var(--transition-fast), height var(--transition-fast);
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--color-text-quaternary);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width var(--transition-base), height var(--transition-base), border-color var(--transition-base), background 250ms ease;
+    }
+
+    .cursor-dot.cursor-hover {
+      width: 48px;
+      height: 48px;
+      opacity: 0.15;
+    }
+
+    .cursor-ring.cursor-hover {
+      width: 56px;
+      height: 56px;
+      border-color: var(--color-accent);
+      background: rgba(196,75,43,0.08);
+    }
+
+    /* =========================================================
+       PARTICLE CANVAS
+       ========================================================= */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* =========================================================
+       PAGE TRANSITION OVERLAY
+       ========================================================= */
+    .page-transition {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--color-bg-muted);
+      z-index: 9998;
+      transform: scaleY(0);
+      transform-origin: bottom;
+      pointer-events: none;
+    }
+
+    .page-transition.active {
+      animation: pageWipe 0.8s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+    }
+
+    @keyframes pageWipe {
+      0% { transform: scaleY(0); transform-origin: bottom; }
+      45% { transform: scaleY(1); transform-origin: bottom; }
+      55% { transform: scaleY(1); transform-origin: top; }
+      100% { transform: scaleY(0); transform-origin: top; }
+    }
+
+    /* =========================================================
+       NAVIGATION
+       ========================================================= */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color var(--transition-base), backdrop-filter var(--transition-base);
+    }
+
+    .nav.nav-scrolled {
+      background: rgba(250,250,248,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-logo {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      color: var(--color-text);
+      transition: color var(--transition-fast);
+    }
+
+    .nav-logo:hover {
+      color: var(--color-accent);
+    }
+
+    .nav-back {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: color var(--transition-fast);
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+    }
+
+    .nav-back:hover {
+      color: var(--color-accent);
+    }
+
+    .nav-next {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: color var(--transition-fast);
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+    }
+
+    .nav-next:hover {
+      color: var(--color-accent);
+    }
+
+    /* =========================================================
+       HERO SECTION
+       ========================================================= */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--color-bg);
+    }
+
+    .hero-svg-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.3;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: var(--space-3xl) var(--space-xl);
+      max-width: 900px;
+    }
+
+    .hero-category {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--color-text-tertiary);
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(56px, 10vw, 120px);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      color: var(--color-text);
+      margin-bottom: var(--space-xl);
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-body);
+      font-size: 19px;
+      line-height: 1.85;
+      color: var(--color-text-secondary);
+      max-width: 50ch;
+      margin: 0 auto;
+    }
+
+    .hero-video-wrap {
+      margin-top: var(--space-2xl);
+      width: 100%;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      line-height: 0;
+    }
+
+    .hero-video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hero-scroll-indicator {
+      position: absolute;
+      bottom: var(--space-xl);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+      z-index: 2;
+    }
+
+    .hero-scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, rgba(26, 26, 26, 0.25), rgba(26, 26, 26, 0));
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 0.8; transform: scaleY(1.15); }
+    }
+
+    /* =========================================================
+       SECTION COMMON
+       ========================================================= */
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: var(--space-3xl) var(--space-xl);
+    }
+
+    .section-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--color-accent);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-heading {
+      font-family: var(--font-heading);
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+      color: var(--color-text);
+      margin-bottom: var(--space-lg);
+    }
+    .section-heading em {
+      font-style: italic;
+    }
+
+    .section-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--color-border);
+      margin-bottom: var(--space-2xl);
+    }
+
+    /* =========================================================
+       REVEAL ANIMATIONS
+       ========================================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+    }
+
+    .reveal.reveal-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 100ms; }
+    .reveal-delay-2 { transition-delay: 200ms; }
+    .reveal-delay-3 { transition-delay: 300ms; }
+    .reveal-delay-4 { transition-delay: 400ms; }
+
+    /* =========================================================
+       OVERVIEW SECTION
+       ========================================================= */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+
+    .overview-description {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--color-text-secondary);
+      max-width: 65ch;
+    }
+
+    .overview-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+    }
+
+    .info-item {
+      padding: var(--space-lg);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .info-item:hover {
+      background: var(--color-surface);
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .info-item-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-text-tertiary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .info-item-value {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--color-text);
+      line-height: 1.4;
+    }
+
+    /* =========================================================
+       PROCESS SECTION
+       ========================================================= */
+    .process-section {
+      background: transparent;
+    }
+
+    .process-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+    }
+
+    .process-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: background var(--transition-base), border-color var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .process-card:hover {
+      background: var(--color-surface);
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .process-card-image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, var(--hero-mid-blue), var(--hero-accent-warm));
+      position: relative;
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .process-card-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .process-card-body {
+      padding: var(--space-lg);
+    }
+
+    .process-card-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--color-accent);
+      margin-bottom: var(--space-sm);
+    }
+
+    .process-card-title {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: var(--color-text);
+      margin-bottom: var(--space-sm);
+    }
+
+    .process-card-en {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-text-tertiary);
+      letter-spacing: 0.04em;
+      margin-bottom: var(--space-md);
+    }
+
+    .process-card-desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--color-text-secondary);
+      max-width: 65ch;
+    }
+
+    /* =========================================================
+       GALLERY SECTION
+       ========================================================= */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    .gallery-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .gallery-frame:hover {
+      transform: scale(1.005);
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .gallery-frame-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .gallery-frame-1 .gallery-frame-bg {
+      background: linear-gradient(135deg, var(--hero-deep-blue) 0%, var(--hero-mid-blue) 50%, var(--hero-accent-warm) 100%);
+    }
+
+    .gallery-frame-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* =========================================================
+       BACK LINK SECTION
+       ========================================================= */
+    .back-section {
+      text-align: center;
+      padding: var(--space-3xl) var(--space-xl);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-secondary);
+      padding: var(--space-md) var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .back-link:hover {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .next-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-secondary);
+      padding: var(--space-md) var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .next-link:hover {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+    .footer {
+      position: relative;
+      z-index: 1;
+      padding: var(--space-2xl) var(--space-xl);
+      border-top: 1px solid var(--color-border);
+      background-color: transparent;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-left {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--color-text);
+    }
+
+    .footer-right {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-text-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+    @media (max-width: 768px) {
+      .nav {
+        padding: var(--space-md) var(--space-lg);
+      }
+
+      .section {
+        padding: var(--space-2xl) var(--space-lg);
+      }
+
+      .overview-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-xl);
+      }
+
+      .process-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+      }
+
+      .overview-info-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+      }
+
+      .hero-content {
+        padding: var(--space-2xl) var(--space-lg);
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        gap: var(--space-md);
+        text-align: center;
+      }
+
+      .cursor-dot,
+      .cursor-ring {
+        display: none;
+      }
+
+      body {
+        cursor: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .overview-info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================
+       PREFERS REDUCED MOTION
+       ========================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+
+      .hero-scroll-line {
+        animation: none;
+        opacity: 0.4;
+      }
+
+      .page-transition {
+        display: none;
+      }
+
+      #particle-canvas {
+        display: none;
+      }
+    }
+
+    /* Lightbox */
+    .lightbox-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      cursor: zoom-out;
+    }
+    .lightbox-overlay.lightbox-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .lightbox-overlay img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      transform: scale(0.9);
+      transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+      cursor: default;
+    }
+    .lightbox-overlay.lightbox-active img {
+      transform: scale(1);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px; right: 24px;
+      width: 40px; height: 40px;
+      background: var(--glass-light);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      z-index: 10001;
+    }
+    .lightbox-close:hover {
+      background: var(--glass-medium);
+      transform: scale(1.1);
+    }
+    [data-lightbox] { cursor: zoom-in; }
+  </style>
+</head>
+<body>
+
+  <!-- CUSTOM CURSOR -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- PARTICLE CANVAS -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- PAGE TRANSITION OVERLAY -->
+  <div class="page-transition" id="pageTransition"></div>
+
+  <!-- =========================================================
+       NAVIGATION
+       ========================================================= -->
+  <nav class="nav" id="mainNav" data-od-id="nav" data-component="nav">
+    <a href="index.html" class="nav-logo" data-transition-link>李奕贤.</a>
+    <div style="display:flex;align-items:center;gap:var(--space-xl);">
+      <a href="index.html" class="nav-back" data-transition-link>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        返回作品集
+      </a>
+      <a href="project-portfolio.html" class="nav-next" data-transition-link>
+        下一个项目：个人作品集
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <main>
+  <!-- =========================================================
+       HERO SECTION
+       ========================================================= -->
+  <section class="hero" data-od-id="hero" data-component="hero">
+    <!-- SVG Background: Concentric circles + data flow lines -->
+    <svg class="hero-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="heroGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(196,75,43,0.15)"/>
+          <stop offset="100%" stop-color="rgba(26,26,26,0)"/>
+        </radialGradient>
+      </defs>
+      <!-- Glow -->
+      <circle cx="720" cy="450" r="400" fill="url(#heroGlow)"/>
+      <!-- Concentric circles -->
+      <circle cx="720" cy="450" r="80" fill="none" stroke="rgba(26,26,26,0.08)" stroke-width="1"/>
+      <circle cx="720" cy="450" r="160" fill="none" stroke="rgba(26,26,26,0.06)" stroke-width="1"/>
+      <circle cx="720" cy="450" r="240" fill="none" stroke="rgba(26,26,26,0.05)" stroke-width="1"/>
+      <circle cx="720" cy="450" r="320" fill="none" stroke="rgba(26,26,26,0.04)" stroke-width="1"/>
+      <circle cx="720" cy="450" r="400" fill="none" stroke="rgba(26,26,26,0.03)" stroke-width="1"/>
+      <!-- Data flow dashed lines -->
+      <line x1="720" y1="50" x2="720" y2="850" stroke="rgba(26,26,26,0.06)" stroke-width="1" stroke-dasharray="6 8"/>
+      <line x1="320" y1="450" x2="1120" y2="450" stroke="rgba(26,26,26,0.06)" stroke-width="1" stroke-dasharray="6 8"/>
+      <line x1="420" y1="150" x2="1020" y2="750" stroke="rgba(26,26,26,0.04)" stroke-width="1" stroke-dasharray="4 10"/>
+      <line x1="1020" y1="150" x2="420" y2="750" stroke="rgba(26,26,26,0.04)" stroke-width="1" stroke-dasharray="4 10"/>
+      <!-- Small data nodes -->
+      <circle cx="720" cy="130" r="3" fill="rgba(196,75,43,0.25)"/>
+      <circle cx="720" cy="770" r="3" fill="rgba(196,75,43,0.25)"/>
+      <circle cx="400" cy="450" r="3" fill="rgba(196,75,43,0.25)"/>
+      <circle cx="1040" cy="450" r="3" fill="rgba(196,75,43,0.25)"/>
+      <circle cx="520" cy="250" r="2" fill="rgba(212,168,83,0.2)"/>
+      <circle cx="920" cy="650" r="2" fill="rgba(212,168,83,0.2)"/>
+      <circle cx="920" cy="250" r="2" fill="rgba(212,168,83,0.2)"/>
+      <circle cx="520" cy="650" r="2" fill="rgba(212,168,83,0.2)"/>
+    </svg>
+
+    <div class="hero-content">
+      <p class="hero-category reveal">数字交互与交互装置 / 交互装置</p>
+      <h1 class="hero-title reveal reveal-delay-1">傩起灾灭</h1>
+      <p class="hero-subtitle reveal reveal-delay-2">基于非物质文化遗产的交互装置，将传统傩面具文化与数字艺术融合，在古老仪式与未来科技之间建立对话</p>
+      <div class="hero-video-wrap reveal reveal-delay-3">
+        <video class="hero-video" autoplay muted loop playsinline>
+          <source src="uploads/nuo-video.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="hero-scroll-indicator">
+      <div class="hero-scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OVERVIEW SECTION
+       ========================================================= -->
+  <section class="section" data-od-id="overview" data-component="overview">
+    <div class="section-inner">
+      <div class="section-divider reveal"></div>
+      <div class="overview-grid">
+        <!-- Left Column: Description -->
+        <div class="reveal">
+          <p class="section-label">关于项目</p>
+          <h2 class="section-heading">项目概述</h2>
+          <p class="overview-description">
+            以非物质文化遗产傩面具为创作核心，通过交互装置将传统仪式文化转化为当代数字艺术体验。项目融合三维扫描、动态投影与传感器技术，让观者在触碰与凝视之间，感受古老傩文化的庄严与神秘。
+          </p>
+        </div>
+
+        <!-- Right Column: Info Grid -->
+        <div class="overview-info-grid">
+          <div class="info-item reveal reveal-delay-1">
+            <p class="info-item-label">标签</p>
+            <p class="info-item-value">数字交互与交互装置</p>
+          </div>
+          <div class="info-item reveal reveal-delay-2">
+            <p class="info-item-label">时间</p>
+            <p class="info-item-value">2025</p>
+          </div>
+          <div class="info-item reveal reveal-delay-3">
+            <p class="info-item-label">角色</p>
+            <p class="info-item-value">视觉设计 / 开发</p>
+          </div>
+          <div class="info-item reveal reveal-delay-4">
+            <p class="info-item-label">工具</p>
+            <p class="info-item-value">TouchDesigner / Processing</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       DESIGN HIGHLIGHTS SECTION
+       ========================================================= -->
+  <section class="section" data-od-id="highlights" data-component="highlights">
+    <div class="section-inner">
+      <div class="section-divider reveal"></div>
+      <p class="section-label reveal">设计亮点</p>
+      <h2 class="section-heading reveal">传统与未来的<em>对话</em></h2>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2xl);margin-top:var(--space-xl);">
+        <div class="reveal reveal-delay-1">
+          <h3 style="font-family:var(--font-heading);font-size:22px;font-weight:400;color:var(--color-text);margin-bottom:var(--space-md);letter-spacing:-0.02em;">文化溯源</h3>
+          <p style="font-size:15px;line-height:1.75;color:var(--color-text-secondary);">
+            傩文化是中国最古老的仪式传统之一，傩面具承载着驱邪祈福的精神象征。项目团队深入贵州、湖南等地的傩戏传承区域，通过三维扫描与高清摄影，记录了数十件不同流派、不同仪式语境下的傩面具形态。从面具的雕刻纹理、漆面光泽到色彩层次，建立了完整的数字文化档案，为后续的视觉转化提供了丰富的素材基础。
+          </p>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <h3 style="font-family:var(--font-heading);font-size:22px;font-weight:400;color:var(--color-text);margin-bottom:var(--space-md);letter-spacing:-0.02em;">交互体验</h3>
+          <p style="font-size:15px;line-height:1.75;color:var(--color-text-secondary);">
+            装置以"观者的参与即仪式的开始"为核心理念，设计了多层次的交互路径。当观者靠近装置时，深度传感器捕捉人体轮廓，触发面具数字影像的"苏醒"动画；凝视某一区域时，对应的视觉元素会放大并展开更多文化信息；手势挥动则能搅动粒子流场，模拟傩仪式中烟雾缭绕、光影交织的神秘氛围。整个体验从静观到互动，层层递进，引导观者从旁观者变为仪式的参与者。
+          </p>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <h3 style="font-family:var(--font-heading);font-size:22px;font-weight:400;color:var(--color-text);margin-bottom:var(--space-md);letter-spacing:-0.02em;">技术融合</h3>
+          <p style="font-size:15px;line-height:1.75;color:var(--color-text-secondary);">
+            视觉系统基于TouchDesigner搭建实时渲染管线，将三维扫描数据转化为粒子、光线与动态纹理。Processing负责生成辅助性的算法图案与噪声场，与主视觉系统叠加形成多层次的画面深度。投影映射采用两台短焦投影仪实现180°环绕投射，配合Arduino传感器矩阵实现空间感知，使视觉效果能够随观者的位置与动作实时响应，构建沉浸式的数字仪式空间。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       BACK LINK SECTION
+       ========================================================= -->
+  <section class="back-section" data-od-id="back-link" data-component="back-link">
+    <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-lg);flex-wrap:wrap;">
+      <a href="index.html" class="back-link reveal" data-transition-link>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        返回作品集
+      </a>
+      <a href="project-portfolio.html" class="next-link reveal" data-transition-link>
+        下一个项目：个人作品集
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="footer" data-od-id="footer" data-component="footer">
+    <div class="footer-inner">
+      <div class="footer-left">李奕贤.</div>
+      <div class="footer-right">
+        <!-- REPLACE: copyright year -->
+        <span>&copy; 2025 李奕贤. 保留所有权利.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================
+         PAGE TRANSITION
+         ======================================================= */
+      var pageTransition = document.getElementById('pageTransition');
+      if (pageTransition) {
+        var exitLinks = document.querySelectorAll('[data-transition-link]');
+        exitLinks.forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            var href = this.getAttribute('href');
+            if (href && !href.startsWith('#') && !href.startsWith('javascript')) {
+              e.preventDefault();
+              pageTransition.classList.add('active');
+              setTimeout(function () {
+                window.location.href = href;
+              }, 400);
+            }
+          });
+        });
+      }
+
+      /* =======================================================
+         CUSTOM CURSOR
+         ======================================================= */
+      var cursorDot = document.getElementById('cursorDot');
+      var cursorRing = document.getElementById('cursorRing');
+      var mouseX = 0;
+      var mouseY = 0;
+      var ringX = 0;
+      var ringY = 0;
+
+      if (cursorDot && cursorRing) {
+        document.addEventListener('mousemove', function (e) {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          cursorDot.style.left = mouseX + 'px';
+          cursorDot.style.top = mouseY + 'px';
+        });
+
+        function animateRing() {
+          ringX += (mouseX - ringX) * 0.15;
+          ringY += (mouseY - ringY) * 0.15;
+          cursorRing.style.left = ringX + 'px';
+          cursorRing.style.top = ringY + 'px';
+          requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        var hoverTargets = document.querySelectorAll('a, button, .process-card, .gallery-frame');
+        hoverTargets.forEach(function (el) {
+          el.addEventListener('mouseenter', function () {
+            cursorDot.classList.add('cursor-hover');
+            cursorRing.classList.add('cursor-hover');
+          });
+          el.addEventListener('mouseleave', function () {
+            cursorDot.classList.remove('cursor-hover');
+            cursorRing.classList.remove('cursor-hover');
+          });
+        });
+      }
+
+      /* =======================================================
+         PARTICLE SYSTEM
+         ======================================================= */
+      var canvas = document.getElementById('particle-canvas');
+      var ctx = canvas ? canvas.getContext('2d') : null;
+      var particles = [];
+      var particleCount = 40;
+      var connectionDistance = 150;
+      var mouseRepulsionRadius = 120;
+      var canvasMouseX = -1000;
+      var canvasMouseY = -1000;
+      var animationId = null;
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function Particle() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = (Math.random() - 0.5) * 0.5;
+        this.radius = Math.random() * 2 + 0.5;
+        this.opacity = Math.random() * 0.5 + 0.2;
+      }
+
+      Particle.prototype.update = function () {
+        var dx = this.x - canvasMouseX;
+        var dy = this.y - canvasMouseY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < mouseRepulsionRadius && dist > 0) {
+          var force = (mouseRepulsionRadius - dist) / mouseRepulsionRadius;
+          var angle = Math.atan2(dy, dx);
+          this.vx += Math.cos(angle) * force * 0.8;
+          this.vy += Math.sin(angle) * force * 0.8;
+        }
+
+        this.vx *= 0.98;
+        this.vy *= 0.98;
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < 0) this.x = canvas.width;
+        if (this.x > canvas.width) this.x = 0;
+        if (this.y < 0) this.y = canvas.height;
+        if (this.y > canvas.height) this.y = 0;
+      };
+
+      Particle.prototype.draw = function () {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(212, 168, 83, ' + this.opacity + ')';
+        ctx.fill();
+      };
+
+      function initParticles() {
+        particles = [];
+        for (var i = 0; i < particleCount; i++) {
+          particles.push(new Particle());
+        }
+      }
+
+      function drawConnections() {
+        for (var i = 0; i < particles.length; i++) {
+          for (var j = i + 1; j < particles.length; j++) {
+            var dx = particles[i].x - particles[j].x;
+            var dy = particles[i].y - particles[j].y;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < connectionDistance) {
+              var opacity = (1 - dist / connectionDistance) * 0.15;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = 'rgba(212, 168, 83, ' + opacity + ')';
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function animateParticles() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (var i = 0; i < particles.length; i++) {
+          particles[i].update();
+          particles[i].draw();
+        }
+
+        drawConnections();
+        animationId = requestAnimationFrame(animateParticles);
+      }
+
+      if (canvas && ctx) {
+        resizeCanvas();
+        initParticles();
+        animateParticles();
+
+        window.addEventListener('resize', function () {
+          resizeCanvas();
+        });
+
+        document.addEventListener('mousemove', function (e) {
+          canvasMouseX = e.clientX;
+          canvasMouseY = e.clientY;
+        });
+
+        document.addEventListener('mouseleave', function () {
+          canvasMouseX = -1000;
+          canvasMouseY = -1000;
+        });
+      }
+
+      /* =======================================================
+         INTERSECTION OBSERVER (REVEAL ANIMATIONS)
+         ======================================================= */
+      var revealElements = document.querySelectorAll('.reveal');
+
+      if ('IntersectionObserver' in window && revealElements.length > 0) {
+        var revealObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('reveal-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.1,
+          rootMargin: '0px 0px -60px 0px'
+        });
+
+        revealElements.forEach(function (el) {
+          revealObserver.observe(el);
+        });
+      } else {
+        revealElements.forEach(function (el) {
+          el.classList.add('reveal-visible');
+        });
+      }
+
+      /* =======================================================
+         NAV SCROLL BLUR
+         ======================================================= */
+      var nav = document.getElementById('mainNav');
+      var scrollThreshold = 80;
+
+      if (nav) {
+        function handleNavScroll() {
+          if (window.scrollY > scrollThreshold) {
+            nav.classList.add('nav-scrolled');
+          } else {
+            nav.classList.remove('nav-scrolled');
+          }
+        }
+
+        window.addEventListener('scroll', handleNavScroll, { passive: true });
+        handleNavScroll();
+      }
+
+      /* =======================================================
+         REDUCED MOTION CHECK
+         ======================================================= */
+      var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      if (prefersReducedMotion.matches) {
+        if (animationId) {
+          cancelAnimationFrame(animationId);
+        }
+        if (canvas) {
+          canvas.style.display = 'none';
+        }
+      }
+
+    })();
+  </script>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <img src="" alt="" id="lightboxImg">
+  </div>
+
+  <script>
+  (function() {
+    var overlay = document.getElementById('lightboxOverlay');
+    var lbImg = document.getElementById('lightboxImg');
+    var closeBtn = document.getElementById('lightboxClose');
+
+    var selectors = '.gallery-frame img, .process-card-image img, img[style*="object-fit"]';
+    var images = document.querySelectorAll(selectors);
+
+    images.forEach(function(img) {
+      if (img.closest('.lightbox-overlay')) return;
+      img.setAttribute('data-lightbox', 'true');
+      img.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        lbImg.src = this.src;
+        lbImg.alt = this.alt;
+        overlay.classList.add('lightbox-active');
+      });
+    });
+
+    function closeLightbox() {
+      overlay.classList.remove('lightbox-active');
+      setTimeout(function() { lbImg.src = ''; }, 300);
+    }
+
+    closeBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      closeLightbox();
+    });
+
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeLightbox();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && overlay.classList.contains('lightbox-active')) closeLightbox();
+    });
+  })();
+  </script>
+</body>
+</html>
