@@ -1011,7 +1011,7 @@
       <h1 class="hero-title reveal reveal-delay-1">傩起灾灭</h1>
       <p class="hero-subtitle reveal reveal-delay-2">基于非物质文化遗产的交互装置，将传统傩面具文化与数字艺术融合，在古老仪式与未来科技之间建立对话</p>
       <div class="hero-video-wrap reveal reveal-delay-3">
-        <video class="hero-video" autoplay muted loop playsinline poster="uploads/nuo-poster.jpg">
+        <video class="hero-video" autoplay muted loop playsinline preload="auto">
           <source src="uploads/nuo-video.mp4" type="video/mp4">
         </video>
       </div>
@@ -1373,6 +1373,19 @@
           canvas.style.display = 'none';
         }
       }
+
+      /* =======================================================
+         MOBILE VIDEO AUTOPLAY FALLBACK
+         ======================================================= */
+      var heroVideos = document.querySelectorAll('.hero-video');
+      heroVideos.forEach(function(video) {
+        var playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function() {
+            setTimeout(function() { video.play(); }, 500);
+          });
+        }
+      });
 
     })();
   </script>
