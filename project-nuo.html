@@ -773,6 +773,13 @@
       .hero-video-wrap {
         margin-top: var(--space-lg);
         border-radius: var(--radius-sm);
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .hero-video-wrap.reveal {
+        opacity: 1 !important;
+        transform: none !important;
       }
 
       .section {
@@ -1004,7 +1011,7 @@
       <h1 class="hero-title reveal reveal-delay-1">傩起灾灭</h1>
       <p class="hero-subtitle reveal reveal-delay-2">基于非物质文化遗产的交互装置，将传统傩面具文化与数字艺术融合，在古老仪式与未来科技之间建立对话</p>
       <div class="hero-video-wrap reveal reveal-delay-3">
-        <video class="hero-video" autoplay muted loop playsinline>
+        <video class="hero-video" autoplay muted loop playsinline poster="uploads/nuo-poster.jpg">
           <source src="uploads/nuo-video.mp4" type="video/mp4">
         </video>
       </div>
