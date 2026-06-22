@@ -726,13 +726,61 @@
     /* =========================================================
        RESPONSIVE
        ========================================================= */
+    @media (max-width: 1024px) {
+      .hero-title {
+        font-size: clamp(40px, 8vw, 80px);
+      }
+      .hero-subtitle {
+        font-size: 17px;
+      }
+    }
+
     @media (max-width: 768px) {
       .nav {
-        padding: var(--space-md) var(--space-lg);
+        padding: var(--space-md) var(--space-md);
+      }
+
+      .nav > div {
+        gap: var(--space-md) !important;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .nav-back, .nav-next {
+        font-size: 12px;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 100px 0 var(--space-2xl);
+        overflow: visible;
+      }
+
+      .hero-content {
+        padding: var(--space-lg) var(--space-md);
+      }
+
+      .hero-title {
+        font-size: clamp(36px, 10vw, 56px);
+        margin-bottom: var(--space-md);
+      }
+
+      .hero-subtitle {
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .hero-video-wrap {
+        margin-top: var(--space-lg);
+        border-radius: var(--radius-sm);
       }
 
       .section {
-        padding: var(--space-2xl) var(--space-lg);
+        padding: var(--space-2xl) var(--space-md);
+      }
+
+      .section-heading {
+        font-size: clamp(24px, 6vw, 36px);
       }
 
       .overview-grid {
@@ -740,18 +788,20 @@
         gap: var(--space-xl);
       }
 
-      .process-grid {
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
-      }
-
       .overview-info-grid {
         grid-template-columns: 1fr 1fr;
         gap: var(--space-md);
       }
 
-      .hero-content {
-        padding: var(--space-2xl) var(--space-lg);
+      [style*="grid-template-columns:repeat(3"] {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: var(--space-xl) !important;
+      }
+
+      .back-section > div {
+        flex-direction: column !important;
+        gap: var(--space-md) !important;
       }
 
       .footer-inner {
@@ -771,8 +821,20 @@
     }
 
     @media (max-width: 480px) {
+      .nav-back, .nav-next {
+        font-size: 11px;
+      }
+
+      .hero-title {
+        font-size: 32px;
+      }
+
       .overview-info-grid {
         grid-template-columns: 1fr;
+      }
+
+      .section-heading {
+        font-size: 24px;
       }
     }
 
